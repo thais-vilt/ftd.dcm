@@ -1928,7 +1928,10 @@ function placeLicEmbarqueAfterLic(){
 
 /* ═══ HELPERS ═══ */
 function allTasks(e){return e.groups.flatMap(g=>g.tasks);}
-function wProg(tasks){const arr=Array.isArray(tasks)?tasks:allTasks(tasks);const tot=arr.reduce((s,t)=>s+(+t.weight||0),0);const sum=arr.reduce((s,t)=>s+(+t.progress||0)*(+t.weight||0),0);return tot>0?Math.round(sum/tot):0;}
+/* tarefa com status "concluído" conta sempre como 100%, mesmo que o campo
+   de progresso tenha ficado desatualizado */
+function taskProg(t){return t&&t.status==='concluído'?100:(+t.progress||0);}
+function wProg(tasks){const arr=Array.isArray(tasks)?tasks:allTasks(tasks);const tot=arr.reduce((s,t)=>s+(+t.weight||0),0);const sum=arr.reduce((s,t)=>s+taskProg(t)*(+t.weight||0),0);return tot>0?Math.round(sum/tot):0;}
 /* ═══ Progresso Geral do Programa ═══
    Antes era uma média SIMPLES entre os % de cada épico (cada épico pesava
    igual, não importa o tamanho). Agora é uma média ponderada de verdade:
@@ -2560,7 +2563,7 @@ function buildBoard(){
 
         /* status */
         const sw=document.createElement('div'); sw.style.cssText='display:flex;justify-content:flex-end;';
-        const sel=mkSel(t.status,val=>{t.status=val;pf.style.background=barClr(val);refreshEpicBar(ei,gi);buildGantt();});
+        const sel=mkSel(t.status,val=>{t.status=val;if(val==='concluído'){t.progress=100;pf.style.width='100%';pi.value='100%';}pf.style.background=barClr(val);refreshEpicBar(ei,gi);buildGantt();});
         sw.appendChild(sel);
 
         /* progress */
