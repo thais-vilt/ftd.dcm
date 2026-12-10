@@ -1897,13 +1897,33 @@ const CANONICAL_EPIC_ORDER=['epic_1784127331698','epic_1786469984445','epic_1784
    editáveis normalmente na aba Épicos, só não entram nas visões
    consolidadas do programa. */
 const INDICATOR_EXCLUDED_EPIC_IDS=['epic_1786974880516','epic_1788969047402','epic_1788969213013']; /* Incremento Funcional, Prod. Editorial Embarque, Prod. Editorial Discoveries */
+/* épico "Licenciamentos atividades/ajustes para embarque": identificado pelo
+   nome (o id é gerado na aba Épicos) e posicionado logo abaixo de
+   Licenciamentos (Escopo Funcional) em todas as abas. */
+const LIC_EPIC_ID='epic_1784127331698';
+function isLicEmbarqueEpic(e){
+  const n=((e&&e.name)||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase();
+  return !!e && e.id!==LIC_EPIC_ID && n.includes('licenciamento') && n.includes('embarque');
+}
+function canonicalEpicRank(e){
+  const i=CANONICAL_EPIC_ORDER.indexOf(e.id);
+  if(i!==-1) return i;
+  return isLicEmbarqueEpic(e) ? CANONICAL_EPIC_ORDER.indexOf(LIC_EPIC_ID)+0.5 : 999;
+}
 function epicsInCanonicalOrder(){
   return [...EPICS]
     .filter(e=>!INDICATOR_EXCLUDED_EPIC_IDS.includes(e.id))
-    .sort((a,b)=>{
-      const ia=CANONICAL_EPIC_ORDER.indexOf(a.id), ib=CANONICAL_EPIC_ORDER.indexOf(b.id);
-      return (ia===-1?999:ia)-(ib===-1?999:ib);
-    });
+    .sort((a,b)=>canonicalEpicRank(a)-canonicalEpicRank(b));
+}
+/* na aba Épicos a ordem é livre (arrastar), mas ao carregar os dados o épico
+   de embarque de Licenciamentos é recolocado logo abaixo de Licenciamentos. */
+function placeLicEmbarqueAfterLic(){
+  if(!EPICS.some(e=>e.id===LIC_EPIC_ID)) return;
+  const moving=EPICS.filter(isLicEmbarqueEpic);
+  if(!moving.length) return;
+  const rest=EPICS.filter(e=>!isLicEmbarqueEpic(e));
+  rest.splice(rest.findIndex(e=>e.id===LIC_EPIC_ID)+1,0,...moving);
+  EPICS=rest;
 }
 
 /* ═══ HELPERS ═══ */
@@ -4490,6 +4510,7 @@ function bootApp() {
      é assíncrono e roda depois. Sem isto, edições feitas pelo time nunca
      apareciam para os demais usuários. */
   EPICS = ST.get('epics_data', null) || JSON.parse(JSON.stringify(EPICS_DEF));
+  placeLicEmbarqueAfterLic();
   rdtRows = ST.get('dcm_risks_deps_table', null) || JSON.parse(JSON.stringify(RDT_DEFAULT));
   EPIC_VEL_COMMENTS = ST.get('epic_velocity_comments', null) || JSON.parse(JSON.stringify(EPIC_VEL_COMMENTS_DEFAULT));
   peState = ST.get('pe_state', null) || JSON.parse(JSON.stringify(PE_STATE_DEFAULT));
