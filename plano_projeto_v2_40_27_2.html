@@ -960,6 +960,37 @@ footer { text-align:center; padding:22px 36px; font-size:11px; color:var(--text3
   .weight-inp { display:none; }
   .rm-scope-grid { grid-template-columns:1fr; }
 }
+/* ═══ CRONOGRAMA ═══ */
+.cr-toolbar { display:flex; align-items:center; justify-content:space-between; gap:16px; flex-wrap:wrap; margin-bottom:14px; }
+.cr-toolbar .pe-filters { margin-bottom:0; }
+.cr-actions { display:flex; gap:8px; }
+.cr-btn { padding:7px 12px; border-radius:var(--r-sm); border:1px solid var(--border2); background:#fff; font-family:var(--font); font-size:12px; font-weight:600; color:var(--text2); cursor:pointer; }
+.cr-btn:hover { border-color:var(--brand); color:var(--brand); }
+.cr-table-wrap { background:#fff; border:1px solid var(--border); border-radius:var(--r); overflow-x:auto; box-shadow:0 1px 6px rgba(27,63,160,0.06); }
+.cr-table { width:100%; border-collapse:collapse; min-width:980px; }
+.cr-table thead tr { background:linear-gradient(90deg, var(--brand-dk) 0%, var(--brand) 100%); }
+.cr-table th { font-size:9px; color:rgba(255,255,255,0.85); text-transform:uppercase; letter-spacing:0.08em; padding:10px 12px; text-align:left; font-weight:700; white-space:nowrap; }
+.cr-table td { padding:8px 12px; border-bottom:1px solid var(--border); font-size:12.5px; color:var(--text); vertical-align:middle; }
+.cr-table td.cr-num { color:var(--text3); font-variant-numeric:tabular-nums; font-size:11.5px; white-space:nowrap; }
+.cr-table td.cr-date, .cr-table td.cr-dur { font-variant-numeric:tabular-nums; white-space:nowrap; }
+.cr-epic td { background:var(--brand-xlt); font-weight:700; cursor:pointer; }
+.cr-epic:hover td { background:var(--brand-lt); }
+.cr-epic .cr-name { display:flex; align-items:center; gap:8px; }
+.cr-epic .cr-caret { width:10px; height:10px; transition:transform .2s; flex-shrink:0; }
+.cr-epic.closed .cr-caret { transform:rotate(-90deg); }
+.cr-epic .cr-swatch { width:4px; height:18px; border-radius:2px; flex-shrink:0; }
+.cr-group td { background:var(--surface2); font-weight:600; color:var(--text2); }
+.cr-group .cr-name { padding-left:22px; }
+.cr-task .cr-name { padding-left:22px; }
+.cr-task.in-group .cr-name { padding-left:40px; }
+.cr-dep { font-size:11.5px; color:var(--text3); max-width:260px; }
+.cr-prog { display:flex; align-items:center; gap:8px; min-width:110px; }
+.cr-prog-bar { flex:1; height:6px; background:var(--surface3); border-radius:3px; overflow:hidden; }
+.cr-prog-fill { height:100%; border-radius:3px; }
+.cr-prog-val { font-size:11.5px; font-weight:600; color:var(--text2); width:34px; text-align:right; font-variant-numeric:tabular-nums; }
+.cr-late { display:inline-flex; margin-left:6px; font-size:10px; font-weight:700; padding:2px 7px; border-radius:10px; background:var(--s-blok-bg); color:var(--s-blok-tx); }
+.cr-empty { padding:28px; text-align:center; color:var(--text3); font-size:13px; }
+.cr-note { font-size:11.5px; color:var(--text3); margin-top:10px; }
 </style>
 <style>
 /* ══ PIN GATE — tela de acesso compartilhado ══ */
@@ -1062,6 +1093,10 @@ footer { text-align:center; padding:22px 36px; font-size:11px; color:var(--text3
   <button class="tab-btn" onclick="switchTab('pe')">
     <svg viewBox="0 0 16 16" stroke-width="1.6"><circle cx="8" cy="8" r="6"/><line x1="8" y1="5" x2="8" y2="8"/><line x1="8" y1="8" x2="11" y2="10"/></svg>
     Prod. Editorial
+  </button>
+  <button class="tab-btn" onclick="switchTab('cronograma')">
+    <svg viewBox="0 0 16 16" stroke-width="1.6"><rect x="2" y="3" width="12" height="11" rx="1.5"/><line x1="2" y1="6.5" x2="14" y2="6.5"/><line x1="5.5" y1="1.5" x2="5.5" y2="4.5"/><line x1="10.5" y1="1.5" x2="10.5" y2="4.5"/></svg>
+    Cronograma
   </button>
   <button class="tab-btn" onclick="switchTab('gantt')">
     <svg viewBox="0 0 16 16" stroke-width="1.6"><line x1="1" y1="5" x2="11" y2="5"/><line x1="1" y1="9" x2="15" y2="9"/><line x1="1" y1="13" x2="8" y2="13"/></svg>
@@ -1631,6 +1666,42 @@ g. Não existe SLA pré determinada para correção de bugs e melhorias nos ambi
         <tbody id="pe-tbody"></tbody>
       </table>
     </div>
+  </div>
+
+  <!-- CRONOGRAMA -->
+  <div id="view-cronograma" class="view">
+    <div class="pe-kpis" id="cr-kpis"></div>
+    <div class="cr-toolbar">
+      <div class="pe-filters">
+        <div class="pe-filter">
+          <label for="cr-epic-sel">Épico:</label>
+          <select id="cr-epic-sel" onchange="crEpicFilter=this.value;buildCronograma()"><option value="">Todos os épicos</option></select>
+        </div>
+        <div class="pe-filter">
+          <label for="cr-status-sel">Status:</label>
+          <select id="cr-status-sel" onchange="crStatusFilter=this.value;buildCronograma()">
+            <option value="">Todos os status</option>
+            <option value="pendente">Pendente</option>
+            <option value="em progresso">Em progresso</option>
+            <option value="concluído">Concluído</option>
+            <option value="bloqueado">Bloqueado</option>
+            <option value="atrasada">Atrasadas</option>
+          </select>
+        </div>
+      </div>
+      <div class="cr-actions">
+        <button class="cr-btn" onclick="crToggleAll(false)">Expandir tudo</button>
+        <button class="cr-btn" onclick="crToggleAll(true)">Recolher tudo</button>
+        <button class="cr-btn" onclick="downloadCronogramaExcel()">Baixar Excel</button>
+      </div>
+    </div>
+    <div class="cr-table-wrap">
+      <table class="cr-table">
+        <thead><tr><th style="width:56px;">EDT</th><th>Atividade</th><th style="width:92px;">Início</th><th style="width:92px;">Fim</th><th style="width:96px;">Duração</th><th style="width:150px;">% Concluído</th><th style="width:130px;">Status</th><th>Dependência / Observação</th></tr></thead>
+        <tbody id="cr-tbody"></tbody>
+      </table>
+    </div>
+    <div class="cr-note">Cronograma gerado a partir da aba Épicos (somente leitura — edite datas, status e progresso lá). Duração em dias úteis (seg–sex). "Atrasada" = tarefa não concluída com data de fim já passada.</div>
   </div>
 
   <!-- GANTT -->
@@ -4392,8 +4463,135 @@ function saveBacklogTable() {
   if (n) { n.classList.add('show'); setTimeout(() => n.classList.remove('show'), 2500); }
 }
 
+/* ═══ CRONOGRAMA ═══
+   Visão somente leitura dos épicos (aba Épicos) em formato de cronograma:
+   épico → subgrupo → tarefa, com EDT, datas, duração em dias úteis,
+   % concluído e status. Todos os épicos entram, na ordem canônica. */
+let crEpicFilter='', crStatusFilter='';
+const crClosed={};
+function crTodayStr(){const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}
+function crBizDays(s,e){
+  if(!s||!e||e<s) return null;
+  const d=new Date(s+'T00:00:00'), end=new Date(e+'T00:00:00'); let n=0;
+  while(d<=end){const w=d.getDay(); if(w!==0&&w!==6) n++; d.setDate(d.getDate()+1);}
+  return n;
+}
+function crIsLate(t,today){return t.status!=='concluído' && !!t.dateEnd && t.dateEnd<today;}
+function crStatusBadge(s){
+  const m={'concluído':['badge-green','Concluído'],'em progresso':['badge-blue','Em progresso'],'bloqueado':['badge-red','Bloqueado'],'pendente':['badge-gray','Pendente']};
+  const [c,l]=m[s]||['badge-gray',s||'—']; return `<span class="badge ${c}">${l}</span>`;
+}
+function crEpicStatus(tasks){
+  if(!tasks.length) return 'pendente';
+  if(tasks.every(t=>t.status==='concluído')) return 'concluído';
+  if(tasks.some(t=>t.status==='bloqueado')) return 'bloqueado';
+  if(tasks.every(t=>t.status==='pendente')) return 'pendente';
+  return 'em progresso';
+}
+function crRangeOf(tasks){
+  const s=tasks.map(t=>t.dateStart).filter(Boolean).sort(), e=tasks.map(t=>t.dateEnd).filter(Boolean).sort();
+  return {s:s[0]||'', e:e[e.length-1]||''};
+}
+function crEsc(v){return String(v==null?'':v).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));}
+function crProgCell(p,status){
+  return `<div class="cr-prog"><div class="cr-prog-bar"><div class="cr-prog-fill" style="width:${p}%;background:${barClr(status)};"></div></div><span class="cr-prog-val">${p}%</span></div>`;
+}
+function crEpics(){return [...EPICS].sort((a,b)=>canonicalEpicRank(a)-canonicalEpicRank(b));}
+function crTaskMatches(t,today){
+  if(!crStatusFilter) return true;
+  if(crStatusFilter==='atrasada') return crIsLate(t,today);
+  return t.status===crStatusFilter;
+}
+function buildCronograma(){
+  const tbody=document.getElementById('cr-tbody'); if(!tbody) return;
+  const today=crTodayStr();
+  const epics=crEpics();
+
+  /* filtro de épico */
+  const sel=document.getElementById('cr-epic-sel');
+  if(sel){
+    sel.innerHTML='<option value="">Todos os épicos</option>'+epics.map(e=>`<option value="${crEsc(e.id)}">${crEsc(e.name)}</option>`).join('');
+    if(!epics.some(e=>e.id===crEpicFilter)) crEpicFilter='';
+    sel.value=crEpicFilter;
+  }
+  const ss=document.getElementById('cr-status-sel'); if(ss) ss.value=crStatusFilter;
+
+  /* KPIs (sobre o filtro de épico) */
+  const scope=epics.filter(e=>!crEpicFilter||e.id===crEpicFilter);
+  const all=scope.flatMap(e=>allTasks(e));
+  const in30=new Date(); in30.setDate(in30.getDate()+30);
+  const in30s=in30.getFullYear()+'-'+String(in30.getMonth()+1).padStart(2,'0')+'-'+String(in30.getDate()).padStart(2,'0');
+  const kpis=[
+    ['Épicos', scope.length, 'var(--brand)'],
+    ['Tarefas', all.length, 'var(--text3)'],
+    ['Concluídas', all.filter(t=>t.status==='concluído').length, 'var(--teal)'],
+    ['Em progresso', all.filter(t=>t.status==='em progresso').length, 'var(--brand-md)'],
+    ['Atrasadas', all.filter(t=>crIsLate(t,today)).length, 'var(--coral)'],
+    ['Vencem em 30 dias', all.filter(t=>t.status!=='concluído'&&t.dateEnd&&t.dateEnd>=today&&t.dateEnd<=in30s).length, 'var(--amber)'],
+  ];
+  const kp=document.getElementById('cr-kpis');
+  if(kp) kp.innerHTML=kpis.map(([l,v,c])=>`<div class="pe-kpi"><div class="pe-kpi-swatch" style="background:${c};"></div><div><div class="pe-kpi-val">${v}</div><div class="pe-kpi-label">${l}</div></div></div>`).join('');
+
+  /* tabela */
+  const rows=[];
+  scope.forEach(epic=>{
+    const ei=epics.indexOf(epic)+1;
+    const tasks=allTasks(epic);
+    const r=crRangeOf(tasks);
+    const prog=wProg(tasks);
+    const st=crEpicStatus(tasks);
+    const late=tasks.filter(t=>crIsLate(t,today)).length;
+    const color=EC[(ei-1)%EC.length];
+    const body=[];
+    let ti=0;
+    epic.groups.forEach((g,gi)=>{
+      const gTasks=g.tasks.filter(t=>crTaskMatches(t,today));
+      if(!gTasks.length) return;
+      let prefix=String(ei);
+      if(g.label){
+        const gr=crRangeOf(g.tasks), gp=wProg(g.tasks), gs=crEpicStatus(g.tasks), gd=crBizDays(gr.s,gr.e);
+        prefix=ei+'.'+(gi+1);
+        body.push(`<tr class="cr-group" data-epic="${crEsc(epic.id)}"><td class="cr-num">${prefix}</td><td><div class="cr-name">${crEsc(g.label)}</div></td><td class="cr-date">${fmtDate(gr.s)}</td><td class="cr-date">${fmtDate(gr.e)}</td><td class="cr-dur">${gd!=null?gd+' d':'—'}</td><td>${crProgCell(gp,gs)}</td><td>${crStatusBadge(gs)}</td><td></td></tr>`);
+      }
+      g.tasks.forEach((t,tIdx)=>{
+        if(!crTaskMatches(t,today)) return;
+        const d=crBizDays(t.dateStart,t.dateEnd);
+        const num=g.label?prefix+'.'+(tIdx+1):prefix+'.'+(++ti);
+        body.push(`<tr class="cr-task${g.label?' in-group':''}" data-epic="${crEsc(epic.id)}"><td class="cr-num">${num}</td><td><div class="cr-name">${crEsc(t.name)}${crIsLate(t,today)?'<span class="cr-late">Atrasada</span>':''}</div></td><td class="cr-date">${fmtDate(t.dateStart)}</td><td class="cr-date">${fmtDate(t.dateEnd)}</td><td class="cr-dur">${d!=null?d+' d':'—'}</td><td>${crProgCell(taskProg(t),t.status)}</td><td>${crStatusBadge(t.status)}</td><td class="cr-dep">${crEsc(t.dependsOn||'')}</td></tr>`);
+      });
+    });
+    if(crStatusFilter && !body.length) return;
+    const dur=crBizDays(r.s,r.e);
+    const closed=!!crClosed[epic.id];
+    rows.push(`<tr class="cr-epic${closed?' closed':''}" data-epic="${crEsc(epic.id)}" onclick="crToggleEpic(this.dataset.epic)"><td class="cr-num">${ei}</td><td><div class="cr-name"><svg class="cr-caret" viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="1.6"><polyline points="2,3.5 5,6.5 8,3.5"/></svg><span class="cr-swatch" style="background:${color};"></span>${crEsc(epic.name)}${late?`<span class="cr-late">${late} atrasada${late>1?'s':''}</span>`:''}</div></td><td class="cr-date">${fmtDate(r.s)}</td><td class="cr-date">${fmtDate(r.e)}</td><td class="cr-dur">${dur!=null?dur+' d':'—'}</td><td>${crProgCell(prog,st)}</td><td>${crStatusBadge(st)}</td><td class="cr-dep">${tasks.length} tarefa${tasks.length!==1?'s':''}</td></tr>`);
+    if(!closed) rows.push(...body);
+  });
+  tbody.innerHTML=rows.length?rows.join(''):'<tr><td colspan="8" class="cr-empty">Nenhuma tarefa encontrada para os filtros selecionados.</td></tr>';
+}
+function crToggleEpic(id){crClosed[id]=!crClosed[id];buildCronograma();}
+function crToggleAll(close){EPICS.forEach(e=>{crClosed[e.id]=close;});buildCronograma();}
+function downloadCronogramaExcel(){
+  if(typeof XLSX==='undefined'){ alert('Biblioteca de exportação ainda carregando — tente novamente em instantes.'); return; }
+  const today=crTodayStr(), rows=[];
+  crEpics().forEach((epic,i)=>{
+    const tasks=allTasks(epic), r=crRangeOf(tasks), st=crEpicStatus(tasks);
+    rows.push({'EDT':String(i+1),'Nível':'Épico','Atividade':epic.name,'Início':fmtDate(r.s),'Fim':fmtDate(r.e),'Duração (dias úteis)':crBizDays(r.s,r.e)??'','% Concluído':wProg(tasks),'Status':st,'Atrasada':'','Dependência / Observação':''});
+    let ti=0;
+    epic.groups.forEach((g,gi)=>{
+      const prefix=g.label?(i+1)+'.'+(gi+1):String(i+1);
+      if(g.label){const gr=crRangeOf(g.tasks);rows.push({'EDT':prefix,'Nível':'Subgrupo','Atividade':g.label,'Início':fmtDate(gr.s),'Fim':fmtDate(gr.e),'Duração (dias úteis)':crBizDays(gr.s,gr.e)??'','% Concluído':wProg(g.tasks),'Status':crEpicStatus(g.tasks),'Atrasada':'','Dependência / Observação':''});}
+      g.tasks.forEach((t,tIdx)=>{
+        rows.push({'EDT':g.label?prefix+'.'+(tIdx+1):prefix+'.'+(++ti),'Nível':'Tarefa','Atividade':t.name,'Início':fmtDate(t.dateStart),'Fim':fmtDate(t.dateEnd),'Duração (dias úteis)':crBizDays(t.dateStart,t.dateEnd)??'','% Concluído':taskProg(t),'Status':t.status,'Atrasada':crIsLate(t,today)?'Sim':'','Dependência / Observação':t.dependsOn||''});
+      });
+    });
+  });
+  const ws=XLSX.utils.json_to_sheet(rows), wb=XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(wb,ws,'Cronograma');
+  XLSX.writeFile(wb,'Cronograma-DCM-FaseII.xlsx');
+}
+
 /* ═══ TABS ═══ */
-const TABS=['status','dashboard','board','pe','gantt','roadmap','backlog'];
+const TABS=['status','dashboard','board','pe','cronograma','gantt','roadmap','backlog'];
 function switchTab(tab){
   document.querySelectorAll('.tab-btn').forEach((b,i)=>b.classList.toggle('active',TABS[i]===tab));
   TABS.forEach(t=>document.getElementById('view-'+t).classList.toggle('active',t===tab));
@@ -4401,6 +4599,7 @@ function switchTab(tab){
   if(tab==='status')    buildStatusExec();
   if(tab==='dashboard'){ refreshDashboardMetrics(); restoreDashHeader(); sizeDashTextBlocks(); }
   if(tab==='pe')        buildPE();
+  if(tab==='cronograma') buildCronograma();
   if(tab==='board')     buildBoard();
   if(tab==='roadmap')   buildRoadmapTab();
   if(tab==='backlog')   buildBacklogTable();
@@ -4583,7 +4782,7 @@ async function loadUserRole() {
 }
 /* ids de controles que NÃO mexem em dados (filtros, navegação) — continuam
    liberados mesmo em modo somente leitura. */
-const READ_ONLY_ALLOWED_IDS = ['pe-selo-filter-sel', 'pe-status-filter-sel', 'rm-mstone-filter-sel', 'bkl-filter-priority', 'bkl-filter-frente'];
+const READ_ONLY_ALLOWED_IDS = ['cr-epic-sel', 'cr-status-sel', 'pe-selo-filter-sel', 'pe-status-filter-sel', 'rm-mstone-filter-sel', 'bkl-filter-priority', 'bkl-filter-frente'];
 function applyReadOnlyMode() {
   const banner = document.getElementById('read-only-banner');
   if (currentUserRole === 'editor') { if (banner) banner.style.display = 'none'; return; }
@@ -4596,6 +4795,7 @@ function applyReadOnlyMode() {
     if (btn.classList.contains('tab-btn')) return;
     if (btn.classList.contains('btn-download-pdf-outer')) return;
     if (btn.classList.contains('btn-squad-toggle')) return;
+    if (btn.classList.contains('cr-btn')) return;
     btn.disabled = true;
     btn.style.opacity = '0.45';
     btn.style.cursor = 'not-allowed';
