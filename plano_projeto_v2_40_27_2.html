@@ -973,6 +973,8 @@ footer { text-align:center; padding:22px 36px; font-size:11px; color:var(--text3
 .cr-table thead th { background:#1F3864; color:#fff; font-size:10px; text-transform:uppercase; letter-spacing:0.06em; padding:8px 10px; text-align:left; font-weight:700; white-space:nowrap; border-color:rgba(255,255,255,0.18); }
 .cr-table thead th.cr-per { text-align:center; padding:6px 2px; }
 .cr-table thead th.cr-per.today { background:#C0392B; }
+.cr-endflag { display:block; font-size:8.5px; letter-spacing:0.04em; margin-top:1px; color:#FFD54F; }
+.cr-table td.cr-cell.proj-end, .cr-table th.proj-end { border-right:2px dashed #1F3864; }
 .cr-table thead tr.cr-h-dates th { background:#D9E1F2; color:#1F3864; font-size:9.5px; font-weight:600; letter-spacing:0; text-transform:none; padding:3px 2px; text-align:center; border-color:#fff; }
 .cr-table thead tr.cr-h-dates th.today { background:#F8D7D3; color:#8E1E14; }
 .cr-table td { padding:6px 10px; font-size:12px; color:var(--text); vertical-align:middle; background:#fff; }
@@ -1733,9 +1735,10 @@ g. Não existe SLA pré determinada para correção de bugs e melhorias nos ambi
       <span><i style="background:#D97706"></i>Bloqueado</span>
       <span><i style="background:#E5484D"></i>Atrasada</span>
       <span><i style="background:#B4C6E7"></i>Período do épico / subgrupo</span>
-      <span><i style="background:#C0392B"></i>Mês atual</span>
+      <span><i style="background:#C0392B"></i>Sprint atual</span>
+      <span><i style="background:#fff;border:2px dashed #1F3864"></i>Fim do projeto (09/03/2027 · Sprint 26)</span>
     </div>
-    <div class="cr-note">Cronograma gerado a partir da aba Épicos (somente leitura — edite datas, status e progresso lá). Cada célula mensal mostra os dias úteis da tarefa naquele mês (seg–sex, descontando feriados nacionais). "Atrasada" = tarefa não concluída com data de fim já passada. A linha Total soma os dias úteis das tarefas exibidas.</div>
+    <div class="cr-note">Cronograma gerado a partir da aba Épicos (somente leitura — edite datas, status e progresso lá). Colunas por sprint seguindo o calendário da planilha de Licenciamentos (Sprint 21 começa em 14/12/2026; cada sprint tem 10 dias úteis, seg–sex, sem feriados; sprints anteriores e posteriores são recalculadas a partir dela). Cada célula mostra os dias úteis da tarefa naquela sprint. O projeto termina em 09/03/2027 (sprint marcada com &quot;Fim&quot;). "Atrasada" = tarefa não concluída com data de fim já passada. A linha Total soma os dias úteis das tarefas exibidas.</div>
   </div>
 
   <!-- GANTT -->
@@ -4500,14 +4503,13 @@ function saveBacklogTable() {
 /* ═══ CRONOGRAMA ═══
    Visão somente leitura dos épicos (aba Épicos) em formato de project plan:
    colunas fixas (EDT, atividade, status, datas, duração, % concluído) e
-   colunas mensais com os dias úteis de cada tarefa no mês (célula colorida
+   colunas por sprint com os dias úteis de cada tarefa na sprint (célula colorida
    pelo status), linha de total e legenda. Todos os épicos, na ordem canônica. */
 let crEpicFilter='', crStatusFilter='';
 const crClosed={};
 /* feriados nacionais (e pontos facultativos sem expediente) — mesma base da planilha de Licenciamentos */
 const CR_HOLIDAYS=new Set(['2026-01-01','2026-02-16','2026-02-17','2026-04-03','2026-04-21','2026-05-01','2026-06-04','2026-09-07','2026-10-12','2026-11-02','2026-11-20','2026-12-25',
   '2027-01-01','2027-02-08','2027-02-09','2027-03-26','2027-04-21','2027-05-27','2027-09-07','2027-10-12','2027-11-02','2027-11-15','2027-12-25']);
-const CR_MONTHS=['jan','fev','mar','abr','mai','jun','jul','ago','set','out','nov','dez'];
 function crIso(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}
 function crTodayStr(){return crIso(new Date());}
 function crIsBiz(d){const w=d.getDay();return w!==0&&w!==6&&!CR_HOLIDAYS.has(crIso(d));}
@@ -4517,23 +4519,39 @@ function crBizDays(s,e){
   while(d<=end){ if(crIsBiz(d)) n++; d.setDate(d.getDate()+1);}
   return n;
 }
-/* dias úteis do intervalo [s,e] dentro de cada mês: {'2026-03':n,...} */
-function crBizByMonth(s,e){
-  const out={}; if(!s||!e||e<s) return out;
+/* calendário de sprints — mesmo da planilha de Licenciamentos (aba Sprints):
+   Sprint 21 começa em 14/12/2026 e cada sprint tem 10 dias úteis (seg–sex, sem
+   feriados). Sprints anteriores e posteriores são recalculadas a partir dessa âncora. */
+const CR_SPRINT_ANCHOR='2026-12-14', CR_SPRINT_ANCHOR_N=21, CR_SPRINT_DAYS=10;
+let CR_SPRINTS=null; const CR_DAY2SPRINT={};
+function crBuildSprints(){
+  if(CR_SPRINTS) return CR_SPRINTS;
+  const mk=(n,days)=>({n,key:'S'+n,label:'Sprint '+n,s:days[0],e:days[days.length-1],from:days[0].slice(8,10)+'/'+days[0].slice(5,7),to:days[days.length-1].slice(8,10)+'/'+days[days.length-1].slice(5,7),biz:days.length,days});
+  const fwd=[], back=[];
+  /* para frente a partir da âncora, até o fim de 2028 */
+  let d=new Date(CR_SPRINT_ANCHOR+'T00:00:00'), n=CR_SPRINT_ANCHOR_N, buf=[];
+  while(crIso(d)<='2028-12-31'){ if(crIsBiz(d)){buf.push(crIso(d)); if(buf.length===CR_SPRINT_DAYS){fwd.push(mk(n++,buf)); buf=[];}} d.setDate(d.getDate()+1); }
+  /* para trás a partir do dia anterior à âncora, até 2025 */
+  d=new Date(CR_SPRINT_ANCHOR+'T00:00:00'); d.setDate(d.getDate()-1); n=CR_SPRINT_ANCHOR_N-1; buf=[];
+  while(crIso(d)>='2025-01-01'){ if(crIsBiz(d)){buf.unshift(crIso(d)); if(buf.length===CR_SPRINT_DAYS){back.unshift(mk(n--,buf)); buf=[];}} d.setDate(d.getDate()-1); }
+  CR_SPRINTS=back.concat(fwd);
+  CR_SPRINTS.forEach(sp=>sp.days.forEach(x=>{CR_DAY2SPRINT[x]=sp.key;}));
+  return CR_SPRINTS;
+}
+/* sprint que contém a data (ou a próxima, se a data cair em fim de semana/feriado) */
+function crSprintOf(iso){ if(!iso) return null; return crBuildSprints().find(sp=>sp.e>=iso)||null; }
+/* dias úteis do intervalo [s,e] dentro de cada sprint: {'S21':n,...} */
+function crBizByPeriod(s,e){
+  const out={}; if(!s||!e||e<s) return out; crBuildSprints();
   const d=new Date(s+'T00:00:00'), end=new Date(e+'T00:00:00');
-  while(d<=end){ if(crIsBiz(d)){const k=crIso(d).slice(0,7); out[k]=(out[k]||0)+1;} d.setDate(d.getDate()+1);}
+  while(d<=end){ const k=CR_DAY2SPRINT[crIso(d)]; if(k) out[k]=(out[k]||0)+1; d.setDate(d.getDate()+1);}
   return out;
 }
-function crMonthList(s,e){
-  const out=[]; if(!s||!e) return out;
-  let y=+s.slice(0,4), m=+s.slice(5,7)-1; const ey=+e.slice(0,4), em=+e.slice(5,7)-1;
-  while(y<ey||(y===ey&&m<=em)){
-    const first=new Date(y,m,1), last=new Date(y,m+1,0);
-    out.push({key:y+'-'+String(m+1).padStart(2,'0'), label:CR_MONTHS[m]+'/'+String(y).slice(2), from:String(1).padStart(2,'0')+'/'+String(m+1).padStart(2,'0'), to:String(last.getDate()).padStart(2,'0')+'/'+String(m+1).padStart(2,'0'), biz:crBizDays(crIso(first),crIso(last))});
-    m++; if(m>11){m=0;y++;}
-  }
-  return out;
+function crPeriodList(s,e){
+  if(!s||!e) return [];
+  return crBuildSprints().filter(sp=>sp.e>=s&&sp.s<=e);
 }
+const CR_PROJECT_END='2027-03-09'; /* data de término do projeto */
 function crIsLate(t,today){return t.status!=='concluído' && !!t.dateEnd && t.dateEnd<today;}
 function crStatusBadge(s){
   const m={'concluído':['badge-green','Concluído'],'em progresso':['badge-blue','Em progresso'],'bloqueado':['badge-red','Bloqueado'],'pendente':['badge-gray','Pendente']};
@@ -4590,7 +4608,7 @@ function crBuildRows(epics,scope,today,applyFilter){
 }
 function buildCronograma(){
   const table=document.getElementById('cr-table'); if(!table) return;
-  const today=crTodayStr(), curMonth=today.slice(0,7);
+  const today=crTodayStr(), curSp=crSprintOf(today), curMonth=curSp?curSp.key:'', endSp=crSprintOf(CR_PROJECT_END), endKey=endSp?endSp.key:'';
   const epics=crEpics();
 
   /* filtro de épico */
@@ -4619,22 +4637,22 @@ function buildCronograma(){
 
   /* linha do tempo: meses do escopo */
   const span=crRangeOf(all);
-  const months=crMonthList(span.s,span.e);
-  const PW=62;
+  const months=crPeriodList(span.s,(span.e&&span.e>CR_PROJECT_END)?span.e:CR_PROJECT_END);
+  const PW=66;
 
   const cols=`<colgroup><col style="width:52px"><col style="width:300px"><col style="width:110px"><col style="width:82px"><col style="width:82px"><col style="width:58px"><col style="width:108px"><col style="width:220px">${months.map(()=>`<col style="width:${PW}px">`).join('')}</colgroup>`;
   const fz=(i,extra)=>`cr-fz c${i}${extra?' '+extra:''}`;
   const thead=`<thead>
     <tr><th rowspan="3" class="${fz(1)}">EDT</th><th rowspan="3" class="${fz(2)}">Atividade</th><th rowspan="3" class="${fz(3)}">Status</th><th rowspan="3" class="${fz(4)}" style="text-align:center">Início</th><th rowspan="3" class="${fz(5)}" style="text-align:center">Fim</th><th rowspan="3" class="${fz(6)}" style="text-align:center" title="Dias úteis">Dias</th><th rowspan="3" class="${fz(7)}">% Concl.</th><th rowspan="3">Dependência / Observação</th>
-      ${months.map(m=>`<th class="cr-per${m.key===curMonth?' today':''}" title="${m.biz} dias úteis no mês">${m.label}</th>`).join('')}</tr>
-    <tr class="cr-h-dates">${months.map(m=>`<th class="${m.key===curMonth?'today':''}">${m.from}</th>`).join('')}</tr>
-    <tr class="cr-h-dates">${months.map(m=>`<th class="${m.key===curMonth?'today':''}">${m.to}</th>`).join('')}</tr>
+      ${months.map(m=>`<th class="cr-per${m.key===curMonth?' today':''}${m.key===endKey?' proj-end':''}" title="${m.label}: ${fmtDate(m.s)} a ${fmtDate(m.e)} · ${m.biz} dias úteis${m.key===endKey?' · fim do projeto em '+fmtDate(CR_PROJECT_END):''}">${m.label}${m.key===endKey?'<span class="cr-endflag">Fim</span>':''}</th>`).join('')}</tr>
+    <tr class="cr-h-dates">${months.map(m=>`<th class="${m.key===curMonth?'today':''}${m.key===endKey?' proj-end':''}">${m.from}</th>`).join('')}</tr>
+    <tr class="cr-h-dates">${months.map(m=>`<th class="${m.key===curMonth?'today':''}${m.key===endKey?' proj-end':''}">${m.to}</th>`).join('')}</tr>
   </thead>`;
 
   const cellsFor=(row,cls,showNum)=>{
-    const bm=crBizByMonth(row.s,row.e);
+    const bm=crBizByPeriod(row.s,row.e);
     return months.map(m=>{
-      const n=bm[m.key]||0, tcls=m.key===curMonth?' today':'';
+      const n=bm[m.key]||0, tcls=(m.key===curMonth?' today':'')+(m.key===endKey?' proj-end':'');
       if(!n) return `<td class="cr-cell${tcls}"></td>`;
       return `<td class="cr-cell${tcls}" title="${crEsc(row.name)} · ${m.label}: ${n} dia${n>1?'s':''} út${n>1?'eis':'il'}"><div class="cr-bar ${cls}">${showNum?n:''}</div></td>`;
     }).join('');
@@ -4653,7 +4671,7 @@ function buildCronograma(){
     rows.push(`<tr class="cr-epic${closed?' closed':''}" data-epic="${crEsc(ep.epic.id)}" onclick="crToggleEpic(this.dataset.epic)">${fixed(ep,nm)}${cellsFor(ep,'st-span',false)}</tr>`);
     ep.body.forEach(b=>{
       if(b.kind==='task'){
-        const bm=crBizByMonth(b.s,b.e); Object.keys(bm).forEach(k=>{total[k]=(total[k]||0)+bm[k];});
+        const bm=crBizByPeriod(b.s,b.e); Object.keys(bm).forEach(k=>{total[k]=(total[k]||0)+bm[k];});
         totalDays+=crBizDays(b.s,b.e)||0;
       }
       if(closed) return;
@@ -4666,7 +4684,7 @@ function buildCronograma(){
     table.innerHTML=cols+thead+`<tbody><tr><td colspan="${8+months.length}" class="cr-empty">Nenhuma tarefa encontrada para os filtros selecionados.</td></tr></tbody>`;
     return;
   }
-  const tot=`<tr class="cr-total"><td class="${fz(1)}"></td><td class="${fz(2)}">Total (dias úteis de tarefas)</td><td class="${fz(3)}"></td><td class="${fz(4,'cr-date')}">${fmtDate(span.s)}</td><td class="${fz(5,'cr-date')}">${fmtDate(span.e)}</td><td class="${fz(6,'cr-dur')}">${totalDays}</td><td class="${fz(7)}"></td><td></td>${months.map(m=>`<td class="cr-cell${m.key===curMonth?' today':''}">${total[m.key]||''}</td>`).join('')}</tr>`;
+  const tot=`<tr class="cr-total"><td class="${fz(1)}"></td><td class="${fz(2)}">Total (dias úteis de tarefas)</td><td class="${fz(3)}"></td><td class="${fz(4,'cr-date')}">${fmtDate(span.s)}</td><td class="${fz(5,'cr-date')}">${fmtDate(span.e)}</td><td class="${fz(6,'cr-dur')}">${totalDays}</td><td class="${fz(7)}"></td><td></td>${months.map(m=>`<td class="cr-cell${m.key===curMonth?' today':''}${m.key===endKey?' proj-end':''}">${total[m.key]||''}</td>`).join('')}</tr>`;
   table.style.width=(1012+months.length*PW)+'px';
   table.innerHTML=cols+thead+'<tbody>'+rows.join('')+tot+'</tbody>';
 }
@@ -4675,17 +4693,17 @@ function crToggleAll(close){EPICS.forEach(e=>{crClosed[e.id]=close;});buildCrono
 function downloadCronogramaExcel(){
   if(typeof XLSX==='undefined'){ alert('Biblioteca de exportação ainda carregando — tente novamente em instantes.'); return; }
   const today=crTodayStr(), epics=crEpics();
-  const span=crRangeOf(epics.flatMap(e=>allTasks(e))), months=crMonthList(span.s,span.e);
+  const span=crRangeOf(epics.flatMap(e=>allTasks(e))), months=crPeriodList(span.s,(span.e&&span.e>CR_PROJECT_END)?span.e:CR_PROJECT_END);
   const head=['EDT','Nível','Atividade','Status','Início','Fim','Dias úteis','% Concluído','Atrasada','Dependência / Observação',...months.map(m=>m.label)];
-  const aoa=[['Cronograma DCM Fase II · Project plan'],['Gerado em '+fmtDate(today)+'. Colunas mensais = dias úteis da tarefa no mês (seg–sex, sem feriados nacionais).'],head,
-    ['','','','','','','','','','',...months.map(m=>m.from+' a '+m.to)]];
-  const line=(r,nivel)=>{const bm=crBizByMonth(r.s,r.e);return [r.edt,nivel,r.name,r.status,fmtDate(r.s),fmtDate(r.e),crBizDays(r.s,r.e)??'',r.prog,r.late&&nivel==='Tarefa'?'Sim':'',r.obs||'',...months.map(m=>bm[m.key]||'')];};
+  const aoa=[['Cronograma DCM Fase II · Project plan'],['Gerado em '+fmtDate(today)+'. Colunas por sprint (calendário da planilha de Licenciamentos: Sprint 21 = 14/12/2026, 10 dias úteis cada) = dias úteis da tarefa na sprint (seg–sex, sem feriados). Fim do projeto: '+fmtDate(CR_PROJECT_END)+'.'],head,
+    ['','','','','','','','','','',...months.map(m=>fmtDate(m.s)+' a '+fmtDate(m.e))]];
+  const line=(r,nivel)=>{const bm=crBizByPeriod(r.s,r.e);return [r.edt,nivel,r.name,r.status,fmtDate(r.s),fmtDate(r.e),crBizDays(r.s,r.e)??'',r.prog,r.late&&nivel==='Tarefa'?'Sim':'',r.obs||'',...months.map(m=>bm[m.key]||'')];};
   crBuildRows(epics,epics,today,false).forEach(ep=>{
     aoa.push(line(ep,'Épico'));
     ep.body.forEach(b=>aoa.push(line(b,b.kind==='group'?'Subgrupo':'Tarefa')));
   });
   const ws=XLSX.utils.aoa_to_sheet(aoa), wb=XLSX.utils.book_new();
-  ws['!cols']=[{wch:7},{wch:9},{wch:48},{wch:13},{wch:11},{wch:11},{wch:9},{wch:11},{wch:9},{wch:36},...months.map(()=>({wch:8}))];
+  ws['!cols']=[{wch:7},{wch:9},{wch:48},{wch:13},{wch:11},{wch:11},{wch:9},{wch:11},{wch:9},{wch:36},...months.map(()=>({wch:10}))];
   ws['!freeze']={xSplit:3,ySplit:4};
   XLSX.utils.book_append_sheet(wb,ws,'Cronograma');
   XLSX.writeFile(wb,'Cronograma-DCM-FaseII.xlsx');
