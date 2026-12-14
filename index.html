@@ -966,31 +966,58 @@ footer { text-align:center; padding:22px 36px; font-size:11px; color:var(--text3
 .cr-actions { display:flex; gap:8px; }
 .cr-btn { padding:7px 12px; border-radius:var(--r-sm); border:1px solid var(--border2); background:#fff; font-family:var(--font); font-size:12px; font-weight:600; color:var(--text2); cursor:pointer; }
 .cr-btn:hover { border-color:var(--brand); color:var(--brand); }
-.cr-table-wrap { background:#fff; border:1px solid var(--border); border-radius:var(--r); overflow-x:auto; box-shadow:0 1px 6px rgba(27,63,160,0.06); }
-.cr-table { width:100%; border-collapse:collapse; min-width:980px; }
-.cr-table thead tr { background:linear-gradient(90deg, var(--brand-dk) 0%, var(--brand) 100%); }
-.cr-table th { font-size:9px; color:rgba(255,255,255,0.85); text-transform:uppercase; letter-spacing:0.08em; padding:10px 12px; text-align:left; font-weight:700; white-space:nowrap; }
-.cr-table td { padding:8px 12px; border-bottom:1px solid var(--border); font-size:12.5px; color:var(--text); vertical-align:middle; }
-.cr-table td.cr-num { color:var(--text3); font-variant-numeric:tabular-nums; font-size:11.5px; white-space:nowrap; }
-.cr-table td.cr-date, .cr-table td.cr-dur { font-variant-numeric:tabular-nums; white-space:nowrap; }
+.cr-table-wrap { background:#fff; border:1px solid var(--border); border-radius:var(--r); overflow:auto; max-height:calc(100vh - 260px); min-height:320px; box-shadow:0 1px 6px rgba(27,63,160,0.06); }
+.cr-table { border-collapse:separate; border-spacing:0; table-layout:fixed; width:max-content; }
+.cr-table th, .cr-table td { border-right:1px solid var(--border); border-bottom:1px solid var(--border); }
+.cr-table thead { position:sticky; top:0; z-index:4; }
+.cr-table thead th { background:#1F3864; color:#fff; font-size:10px; text-transform:uppercase; letter-spacing:0.06em; padding:8px 10px; text-align:left; font-weight:700; white-space:nowrap; border-color:rgba(255,255,255,0.18); }
+.cr-table thead th.cr-per { text-align:center; padding:6px 2px; }
+.cr-table thead th.cr-per.today { background:#C0392B; }
+.cr-table thead tr.cr-h-dates th { background:#D9E1F2; color:#1F3864; font-size:9.5px; font-weight:600; letter-spacing:0; text-transform:none; padding:3px 2px; text-align:center; border-color:#fff; }
+.cr-table thead tr.cr-h-dates th.today { background:#F8D7D3; color:#8E1E14; }
+.cr-table td { padding:6px 10px; font-size:12px; color:var(--text); vertical-align:middle; background:#fff; }
+.cr-table .cr-fz { position:sticky; z-index:2; }
+.cr-table thead .cr-fz { z-index:5; }
+.cr-table .cr-fz.c1 { left:0; } .cr-table .cr-fz.c2 { left:52px; } .cr-table .cr-fz.c3 { left:352px; }
+.cr-table .cr-fz.c4 { left:462px; } .cr-table .cr-fz.c5 { left:544px; } .cr-table .cr-fz.c6 { left:626px; } .cr-table .cr-fz.c7 { left:684px; }
+.cr-table .cr-fz.c7 { box-shadow:3px 0 4px -2px rgba(13,34,114,0.18); }
+.cr-table td.cr-num { color:var(--text3); font-variant-numeric:tabular-nums; font-size:11px; white-space:nowrap; }
+.cr-table td.cr-date, .cr-table td.cr-dur { font-variant-numeric:tabular-nums; white-space:nowrap; text-align:center; font-size:11.5px; }
+.cr-table td.cr-st { padding:4px 6px; }
+.cr-table td.cr-st .badge { font-size:10px; }
+.cr-name { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
 .cr-epic td { background:var(--brand-xlt); font-weight:700; cursor:pointer; }
 .cr-epic:hover td { background:var(--brand-lt); }
-.cr-epic .cr-name { display:flex; align-items:center; gap:8px; }
+.cr-epic .cr-name { display:flex; align-items:center; gap:7px; }
 .cr-epic .cr-caret { width:10px; height:10px; transition:transform .2s; flex-shrink:0; }
 .cr-epic.closed .cr-caret { transform:rotate(-90deg); }
-.cr-epic .cr-swatch { width:4px; height:18px; border-radius:2px; flex-shrink:0; }
+.cr-epic .cr-swatch { width:4px; height:16px; border-radius:2px; flex-shrink:0; }
 .cr-group td { background:var(--surface2); font-weight:600; color:var(--text2); }
-.cr-group .cr-name { padding-left:22px; }
-.cr-task .cr-name { padding-left:22px; }
-.cr-task.in-group .cr-name { padding-left:40px; }
-.cr-dep { font-size:11.5px; color:var(--text3); max-width:260px; }
-.cr-prog { display:flex; align-items:center; gap:8px; min-width:110px; }
+.cr-group .cr-name { padding-left:20px; }
+.cr-task .cr-name { padding-left:20px; }
+.cr-task.in-group .cr-name { padding-left:36px; }
+.cr-task:hover td { background:#F7F9FE; }
+.cr-dep { font-size:11px; color:var(--text3); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.cr-table td.cr-cell { padding:0; text-align:center; font-size:11px; font-weight:700; font-variant-numeric:tabular-nums; }
+.cr-table td.cr-cell.today { box-shadow:inset 2px 0 0 #C0392B, inset -2px 0 0 #C0392B; }
+.cr-table td.cr-cell .cr-bar { display:flex; align-items:center; justify-content:center; height:22px; margin:0 -1px; color:#fff; }
+.cr-bar.st-conc { background:#0F6E56; } .cr-bar.st-prog { background:#2F75B5; } .cr-bar.st-pend { background:#9BA3CC; }
+.cr-bar.st-blok { background:#D97706; } .cr-bar.st-late { background:#E5484D; }
+.cr-bar.st-span { background:#B4C6E7; color:#1F3864 !important; height:14px !important; font-size:10px; }
+.cr-group .cr-bar.st-span { background:#D9E1F2; }
+.cr-total td { background:#1F3864 !important; color:#fff; font-weight:700; }
+.cr-total td.cr-cell { font-size:11px; }
+.cr-prog { display:flex; align-items:center; gap:6px; }
 .cr-prog-bar { flex:1; height:6px; background:var(--surface3); border-radius:3px; overflow:hidden; }
 .cr-prog-fill { height:100%; border-radius:3px; }
-.cr-prog-val { font-size:11.5px; font-weight:600; color:var(--text2); width:34px; text-align:right; font-variant-numeric:tabular-nums; }
-.cr-late { display:inline-flex; margin-left:6px; font-size:10px; font-weight:700; padding:2px 7px; border-radius:10px; background:var(--s-blok-bg); color:var(--s-blok-tx); }
+.cr-prog-val { font-size:11px; font-weight:600; color:var(--text2); width:32px; text-align:right; font-variant-numeric:tabular-nums; }
+.cr-late { display:inline-flex; margin-left:6px; font-size:9.5px; font-weight:700; padding:1px 6px; border-radius:10px; background:var(--s-blok-bg); color:var(--s-blok-tx); }
 .cr-empty { padding:28px; text-align:center; color:var(--text3); font-size:13px; }
-.cr-note { font-size:11.5px; color:var(--text3); margin-top:10px; }
+.cr-legend { display:flex; flex-wrap:wrap; gap:8px 18px; align-items:center; margin-top:12px; font-size:11.5px; color:var(--text2); }
+.cr-legend b { color:var(--text); font-size:11px; text-transform:uppercase; letter-spacing:0.06em; }
+.cr-legend span { display:inline-flex; align-items:center; gap:6px; }
+.cr-legend i { display:inline-block; width:18px; height:12px; border-radius:2px; }
+.cr-note { font-size:11.5px; color:var(--text3); margin-top:8px; }
 </style>
 <style>
 /* ══ PIN GATE — tela de acesso compartilhado ══ */
@@ -1696,12 +1723,19 @@ g. Não existe SLA pré determinada para correção de bugs e melhorias nos ambi
       </div>
     </div>
     <div class="cr-table-wrap">
-      <table class="cr-table">
-        <thead><tr><th style="width:56px;">EDT</th><th>Atividade</th><th style="width:92px;">Início</th><th style="width:92px;">Fim</th><th style="width:96px;">Duração</th><th style="width:150px;">% Concluído</th><th style="width:130px;">Status</th><th>Dependência / Observação</th></tr></thead>
-        <tbody id="cr-tbody"></tbody>
-      </table>
+      <table class="cr-table" id="cr-table"></table>
     </div>
-    <div class="cr-note">Cronograma gerado a partir da aba Épicos (somente leitura — edite datas, status e progresso lá). Duração em dias úteis (seg–sex). "Atrasada" = tarefa não concluída com data de fim já passada.</div>
+    <div class="cr-legend">
+      <b>Legenda</b>
+      <span><i style="background:#0F6E56"></i>Concluído</span>
+      <span><i style="background:#2F75B5"></i>Em progresso</span>
+      <span><i style="background:#9BA3CC"></i>Pendente</span>
+      <span><i style="background:#D97706"></i>Bloqueado</span>
+      <span><i style="background:#E5484D"></i>Atrasada</span>
+      <span><i style="background:#B4C6E7"></i>Período do épico / subgrupo</span>
+      <span><i style="background:#C0392B"></i>Mês atual</span>
+    </div>
+    <div class="cr-note">Cronograma gerado a partir da aba Épicos (somente leitura — edite datas, status e progresso lá). Cada célula mensal mostra os dias úteis da tarefa naquele mês (seg–sex, descontando feriados nacionais). "Atrasada" = tarefa não concluída com data de fim já passada. A linha Total soma os dias úteis das tarefas exibidas.</div>
   </div>
 
   <!-- GANTT -->
@@ -4464,22 +4498,50 @@ function saveBacklogTable() {
 }
 
 /* ═══ CRONOGRAMA ═══
-   Visão somente leitura dos épicos (aba Épicos) em formato de cronograma:
-   épico → subgrupo → tarefa, com EDT, datas, duração em dias úteis,
-   % concluído e status. Todos os épicos entram, na ordem canônica. */
+   Visão somente leitura dos épicos (aba Épicos) em formato de project plan:
+   colunas fixas (EDT, atividade, status, datas, duração, % concluído) e
+   colunas mensais com os dias úteis de cada tarefa no mês (célula colorida
+   pelo status), linha de total e legenda. Todos os épicos, na ordem canônica. */
 let crEpicFilter='', crStatusFilter='';
 const crClosed={};
-function crTodayStr(){const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}
+/* feriados nacionais (e pontos facultativos sem expediente) — mesma base da planilha de Licenciamentos */
+const CR_HOLIDAYS=new Set(['2026-01-01','2026-02-16','2026-02-17','2026-04-03','2026-04-21','2026-05-01','2026-06-04','2026-09-07','2026-10-12','2026-11-02','2026-11-20','2026-12-25',
+  '2027-01-01','2027-02-08','2027-02-09','2027-03-26','2027-04-21','2027-05-27','2027-09-07','2027-10-12','2027-11-02','2027-11-15','2027-12-25']);
+const CR_MONTHS=['jan','fev','mar','abr','mai','jun','jul','ago','set','out','nov','dez'];
+function crIso(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}
+function crTodayStr(){return crIso(new Date());}
+function crIsBiz(d){const w=d.getDay();return w!==0&&w!==6&&!CR_HOLIDAYS.has(crIso(d));}
 function crBizDays(s,e){
   if(!s||!e||e<s) return null;
   const d=new Date(s+'T00:00:00'), end=new Date(e+'T00:00:00'); let n=0;
-  while(d<=end){const w=d.getDay(); if(w!==0&&w!==6) n++; d.setDate(d.getDate()+1);}
+  while(d<=end){ if(crIsBiz(d)) n++; d.setDate(d.getDate()+1);}
   return n;
+}
+/* dias úteis do intervalo [s,e] dentro de cada mês: {'2026-03':n,...} */
+function crBizByMonth(s,e){
+  const out={}; if(!s||!e||e<s) return out;
+  const d=new Date(s+'T00:00:00'), end=new Date(e+'T00:00:00');
+  while(d<=end){ if(crIsBiz(d)){const k=crIso(d).slice(0,7); out[k]=(out[k]||0)+1;} d.setDate(d.getDate()+1);}
+  return out;
+}
+function crMonthList(s,e){
+  const out=[]; if(!s||!e) return out;
+  let y=+s.slice(0,4), m=+s.slice(5,7)-1; const ey=+e.slice(0,4), em=+e.slice(5,7)-1;
+  while(y<ey||(y===ey&&m<=em)){
+    const first=new Date(y,m,1), last=new Date(y,m+1,0);
+    out.push({key:y+'-'+String(m+1).padStart(2,'0'), label:CR_MONTHS[m]+'/'+String(y).slice(2), from:String(1).padStart(2,'0')+'/'+String(m+1).padStart(2,'0'), to:String(last.getDate()).padStart(2,'0')+'/'+String(m+1).padStart(2,'0'), biz:crBizDays(crIso(first),crIso(last))});
+    m++; if(m>11){m=0;y++;}
+  }
+  return out;
 }
 function crIsLate(t,today){return t.status!=='concluído' && !!t.dateEnd && t.dateEnd<today;}
 function crStatusBadge(s){
   const m={'concluído':['badge-green','Concluído'],'em progresso':['badge-blue','Em progresso'],'bloqueado':['badge-red','Bloqueado'],'pendente':['badge-gray','Pendente']};
   const [c,l]=m[s]||['badge-gray',s||'—']; return `<span class="badge ${c}">${l}</span>`;
+}
+function crStCls(t,today){
+  if(crIsLate(t,today)) return 'st-late';
+  return {'concluído':'st-conc','em progresso':'st-prog','bloqueado':'st-blok'}[t.status]||'st-pend';
 }
 function crEpicStatus(tasks){
   if(!tasks.length) return 'pendente';
@@ -4502,9 +4564,33 @@ function crTaskMatches(t,today){
   if(crStatusFilter==='atrasada') return crIsLate(t,today);
   return t.status===crStatusFilter;
 }
+/* monta a estrutura (épico → subgrupo → tarefa) usada pela tela e pelo Excel */
+function crBuildRows(epics,scope,today,applyFilter){
+  const out=[];
+  scope.forEach(epic=>{
+    const ei=epics.indexOf(epic)+1, tasks=allTasks(epic), r=crRangeOf(tasks);
+    const body=[]; let ti=0;
+    epic.groups.forEach((g,gi)=>{
+      const vis=g.tasks.filter(t=>!applyFilter||crTaskMatches(t,today));
+      if(!vis.length) return;
+      let prefix=String(ei);
+      if(g.label){
+        const gr=crRangeOf(g.tasks); prefix=ei+'.'+(gi+1);
+        body.push({kind:'group',epic,edt:prefix,name:g.label,s:gr.s,e:gr.e,prog:wProg(g.tasks),status:crEpicStatus(g.tasks),obs:''});
+      }
+      g.tasks.forEach((t,tIdx)=>{
+        if(applyFilter&&!crTaskMatches(t,today)) return;
+        body.push({kind:'task',epic,inGroup:!!g.label,edt:g.label?prefix+'.'+(tIdx+1):prefix+'.'+(++ti),name:t.name,s:t.dateStart,e:t.dateEnd,prog:taskProg(t),status:t.status,late:crIsLate(t,today),cls:crStCls(t,today),obs:t.dependsOn||''});
+      });
+    });
+    if(applyFilter&&crStatusFilter&&!body.length) return;
+    out.push({kind:'epic',epic,ei,edt:String(ei),name:epic.name,s:r.s,e:r.e,prog:wProg(tasks),status:crEpicStatus(tasks),late:tasks.filter(t=>crIsLate(t,today)).length,nTasks:tasks.length,obs:'',body});
+  });
+  return out;
+}
 function buildCronograma(){
-  const tbody=document.getElementById('cr-tbody'); if(!tbody) return;
-  const today=crTodayStr();
+  const table=document.getElementById('cr-table'); if(!table) return;
+  const today=crTodayStr(), curMonth=today.slice(0,7);
   const epics=crEpics();
 
   /* filtro de épico */
@@ -4519,8 +4605,7 @@ function buildCronograma(){
   /* KPIs (sobre o filtro de épico) */
   const scope=epics.filter(e=>!crEpicFilter||e.id===crEpicFilter);
   const all=scope.flatMap(e=>allTasks(e));
-  const in30=new Date(); in30.setDate(in30.getDate()+30);
-  const in30s=in30.getFullYear()+'-'+String(in30.getMonth()+1).padStart(2,'0')+'-'+String(in30.getDate()).padStart(2,'0');
+  const in30=new Date(); in30.setDate(in30.getDate()+30); const in30s=crIso(in30);
   const kpis=[
     ['Épicos', scope.length, 'var(--brand)'],
     ['Tarefas', all.length, 'var(--text3)'],
@@ -4532,60 +4617,76 @@ function buildCronograma(){
   const kp=document.getElementById('cr-kpis');
   if(kp) kp.innerHTML=kpis.map(([l,v,c])=>`<div class="pe-kpi"><div class="pe-kpi-swatch" style="background:${c};"></div><div><div class="pe-kpi-val">${v}</div><div class="pe-kpi-label">${l}</div></div></div>`).join('');
 
-  /* tabela */
-  const rows=[];
-  scope.forEach(epic=>{
-    const ei=epics.indexOf(epic)+1;
-    const tasks=allTasks(epic);
-    const r=crRangeOf(tasks);
-    const prog=wProg(tasks);
-    const st=crEpicStatus(tasks);
-    const late=tasks.filter(t=>crIsLate(t,today)).length;
-    const color=EC[(ei-1)%EC.length];
-    const body=[];
-    let ti=0;
-    epic.groups.forEach((g,gi)=>{
-      const gTasks=g.tasks.filter(t=>crTaskMatches(t,today));
-      if(!gTasks.length) return;
-      let prefix=String(ei);
-      if(g.label){
-        const gr=crRangeOf(g.tasks), gp=wProg(g.tasks), gs=crEpicStatus(g.tasks), gd=crBizDays(gr.s,gr.e);
-        prefix=ei+'.'+(gi+1);
-        body.push(`<tr class="cr-group" data-epic="${crEsc(epic.id)}"><td class="cr-num">${prefix}</td><td><div class="cr-name">${crEsc(g.label)}</div></td><td class="cr-date">${fmtDate(gr.s)}</td><td class="cr-date">${fmtDate(gr.e)}</td><td class="cr-dur">${gd!=null?gd+' d':'—'}</td><td>${crProgCell(gp,gs)}</td><td>${crStatusBadge(gs)}</td><td></td></tr>`);
+  /* linha do tempo: meses do escopo */
+  const span=crRangeOf(all);
+  const months=crMonthList(span.s,span.e);
+  const PW=62;
+
+  const cols=`<colgroup><col style="width:52px"><col style="width:300px"><col style="width:110px"><col style="width:82px"><col style="width:82px"><col style="width:58px"><col style="width:108px"><col style="width:220px">${months.map(()=>`<col style="width:${PW}px">`).join('')}</colgroup>`;
+  const fz=(i,extra)=>`cr-fz c${i}${extra?' '+extra:''}`;
+  const thead=`<thead>
+    <tr><th rowspan="3" class="${fz(1)}">EDT</th><th rowspan="3" class="${fz(2)}">Atividade</th><th rowspan="3" class="${fz(3)}">Status</th><th rowspan="3" class="${fz(4)}" style="text-align:center">Início</th><th rowspan="3" class="${fz(5)}" style="text-align:center">Fim</th><th rowspan="3" class="${fz(6)}" style="text-align:center" title="Dias úteis">Dias</th><th rowspan="3" class="${fz(7)}">% Concl.</th><th rowspan="3">Dependência / Observação</th>
+      ${months.map(m=>`<th class="cr-per${m.key===curMonth?' today':''}" title="${m.biz} dias úteis no mês">${m.label}</th>`).join('')}</tr>
+    <tr class="cr-h-dates">${months.map(m=>`<th class="${m.key===curMonth?'today':''}">${m.from}</th>`).join('')}</tr>
+    <tr class="cr-h-dates">${months.map(m=>`<th class="${m.key===curMonth?'today':''}">${m.to}</th>`).join('')}</tr>
+  </thead>`;
+
+  const cellsFor=(row,cls,showNum)=>{
+    const bm=crBizByMonth(row.s,row.e);
+    return months.map(m=>{
+      const n=bm[m.key]||0, tcls=m.key===curMonth?' today':'';
+      if(!n) return `<td class="cr-cell${tcls}"></td>`;
+      return `<td class="cr-cell${tcls}" title="${crEsc(row.name)} · ${m.label}: ${n} dia${n>1?'s':''} út${n>1?'eis':'il'}"><div class="cr-bar ${cls}">${showNum?n:''}</div></td>`;
+    }).join('');
+  };
+  const fixed=(row,nameHtml)=>{
+    const d=crBizDays(row.s,row.e);
+    return `<td class="${fz(1,'cr-num')}">${row.edt}</td><td class="${fz(2)}"><div class="cr-name" title="${crEsc(row.name)}">${nameHtml}</div></td><td class="${fz(3,'cr-st')}">${crStatusBadge(row.status)}</td><td class="${fz(4,'cr-date')}">${fmtDate(row.s)}</td><td class="${fz(5,'cr-date')}">${fmtDate(row.e)}</td><td class="${fz(6,'cr-dur')}">${d!=null?d:'—'}</td><td class="${fz(7)}">${crProgCell(row.prog,row.status)}</td><td class="cr-dep" title="${crEsc(row.obs)}">${crEsc(row.obs)}</td>`;
+  };
+
+  const tree=crBuildRows(epics,scope,today,true);
+  const rows=[], total={}; let totalDays=0;
+  tree.forEach(ep=>{
+    const color=EC[(ep.ei-1)%EC.length], closed=!!crClosed[ep.epic.id];
+    const nm=`<svg class="cr-caret" viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="1.6"><polyline points="2,3.5 5,6.5 8,3.5"/></svg><span class="cr-swatch" style="background:${color};"></span><span class="cr-name">${crEsc(ep.name)}</span>${ep.late?`<span class="cr-late">${ep.late} atrasada${ep.late>1?'s':''}</span>`:''}`;
+    ep.obs=`${ep.nTasks} tarefa${ep.nTasks!==1?'s':''}`;
+    rows.push(`<tr class="cr-epic${closed?' closed':''}" data-epic="${crEsc(ep.epic.id)}" onclick="crToggleEpic(this.dataset.epic)">${fixed(ep,nm)}${cellsFor(ep,'st-span',false)}</tr>`);
+    ep.body.forEach(b=>{
+      if(b.kind==='task'){
+        const bm=crBizByMonth(b.s,b.e); Object.keys(bm).forEach(k=>{total[k]=(total[k]||0)+bm[k];});
+        totalDays+=crBizDays(b.s,b.e)||0;
       }
-      g.tasks.forEach((t,tIdx)=>{
-        if(!crTaskMatches(t,today)) return;
-        const d=crBizDays(t.dateStart,t.dateEnd);
-        const num=g.label?prefix+'.'+(tIdx+1):prefix+'.'+(++ti);
-        body.push(`<tr class="cr-task${g.label?' in-group':''}" data-epic="${crEsc(epic.id)}"><td class="cr-num">${num}</td><td><div class="cr-name">${crEsc(t.name)}${crIsLate(t,today)?'<span class="cr-late">Atrasada</span>':''}</div></td><td class="cr-date">${fmtDate(t.dateStart)}</td><td class="cr-date">${fmtDate(t.dateEnd)}</td><td class="cr-dur">${d!=null?d+' d':'—'}</td><td>${crProgCell(taskProg(t),t.status)}</td><td>${crStatusBadge(t.status)}</td><td class="cr-dep">${crEsc(t.dependsOn||'')}</td></tr>`);
-      });
+      if(closed) return;
+      if(b.kind==='group') rows.push(`<tr class="cr-group" data-epic="${crEsc(ep.epic.id)}">${fixed(b,crEsc(b.name))}${cellsFor(b,'st-span',false)}</tr>`);
+      else rows.push(`<tr class="cr-task${b.inGroup?' in-group':''}" data-epic="${crEsc(ep.epic.id)}">${fixed(b,crEsc(b.name)+(b.late?'<span class="cr-late">Atrasada</span>':''))}${cellsFor(b,b.cls,true)}</tr>`);
     });
-    if(crStatusFilter && !body.length) return;
-    const dur=crBizDays(r.s,r.e);
-    const closed=!!crClosed[epic.id];
-    rows.push(`<tr class="cr-epic${closed?' closed':''}" data-epic="${crEsc(epic.id)}" onclick="crToggleEpic(this.dataset.epic)"><td class="cr-num">${ei}</td><td><div class="cr-name"><svg class="cr-caret" viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="1.6"><polyline points="2,3.5 5,6.5 8,3.5"/></svg><span class="cr-swatch" style="background:${color};"></span>${crEsc(epic.name)}${late?`<span class="cr-late">${late} atrasada${late>1?'s':''}</span>`:''}</div></td><td class="cr-date">${fmtDate(r.s)}</td><td class="cr-date">${fmtDate(r.e)}</td><td class="cr-dur">${dur!=null?dur+' d':'—'}</td><td>${crProgCell(prog,st)}</td><td>${crStatusBadge(st)}</td><td class="cr-dep">${tasks.length} tarefa${tasks.length!==1?'s':''}</td></tr>`);
-    if(!closed) rows.push(...body);
   });
-  tbody.innerHTML=rows.length?rows.join(''):'<tr><td colspan="8" class="cr-empty">Nenhuma tarefa encontrada para os filtros selecionados.</td></tr>';
+  if(!rows.length){
+    table.style.width=(1012+months.length*PW)+'px';
+    table.innerHTML=cols+thead+`<tbody><tr><td colspan="${8+months.length}" class="cr-empty">Nenhuma tarefa encontrada para os filtros selecionados.</td></tr></tbody>`;
+    return;
+  }
+  const tot=`<tr class="cr-total"><td class="${fz(1)}"></td><td class="${fz(2)}">Total (dias úteis de tarefas)</td><td class="${fz(3)}"></td><td class="${fz(4,'cr-date')}">${fmtDate(span.s)}</td><td class="${fz(5,'cr-date')}">${fmtDate(span.e)}</td><td class="${fz(6,'cr-dur')}">${totalDays}</td><td class="${fz(7)}"></td><td></td>${months.map(m=>`<td class="cr-cell${m.key===curMonth?' today':''}">${total[m.key]||''}</td>`).join('')}</tr>`;
+  table.style.width=(1012+months.length*PW)+'px';
+  table.innerHTML=cols+thead+'<tbody>'+rows.join('')+tot+'</tbody>';
 }
 function crToggleEpic(id){crClosed[id]=!crClosed[id];buildCronograma();}
 function crToggleAll(close){EPICS.forEach(e=>{crClosed[e.id]=close;});buildCronograma();}
 function downloadCronogramaExcel(){
   if(typeof XLSX==='undefined'){ alert('Biblioteca de exportação ainda carregando — tente novamente em instantes.'); return; }
-  const today=crTodayStr(), rows=[];
-  crEpics().forEach((epic,i)=>{
-    const tasks=allTasks(epic), r=crRangeOf(tasks), st=crEpicStatus(tasks);
-    rows.push({'EDT':String(i+1),'Nível':'Épico','Atividade':epic.name,'Início':fmtDate(r.s),'Fim':fmtDate(r.e),'Duração (dias úteis)':crBizDays(r.s,r.e)??'','% Concluído':wProg(tasks),'Status':st,'Atrasada':'','Dependência / Observação':''});
-    let ti=0;
-    epic.groups.forEach((g,gi)=>{
-      const prefix=g.label?(i+1)+'.'+(gi+1):String(i+1);
-      if(g.label){const gr=crRangeOf(g.tasks);rows.push({'EDT':prefix,'Nível':'Subgrupo','Atividade':g.label,'Início':fmtDate(gr.s),'Fim':fmtDate(gr.e),'Duração (dias úteis)':crBizDays(gr.s,gr.e)??'','% Concluído':wProg(g.tasks),'Status':crEpicStatus(g.tasks),'Atrasada':'','Dependência / Observação':''});}
-      g.tasks.forEach((t,tIdx)=>{
-        rows.push({'EDT':g.label?prefix+'.'+(tIdx+1):prefix+'.'+(++ti),'Nível':'Tarefa','Atividade':t.name,'Início':fmtDate(t.dateStart),'Fim':fmtDate(t.dateEnd),'Duração (dias úteis)':crBizDays(t.dateStart,t.dateEnd)??'','% Concluído':taskProg(t),'Status':t.status,'Atrasada':crIsLate(t,today)?'Sim':'','Dependência / Observação':t.dependsOn||''});
-      });
-    });
+  const today=crTodayStr(), epics=crEpics();
+  const span=crRangeOf(epics.flatMap(e=>allTasks(e))), months=crMonthList(span.s,span.e);
+  const head=['EDT','Nível','Atividade','Status','Início','Fim','Dias úteis','% Concluído','Atrasada','Dependência / Observação',...months.map(m=>m.label)];
+  const aoa=[['Cronograma DCM Fase II · Project plan'],['Gerado em '+fmtDate(today)+'. Colunas mensais = dias úteis da tarefa no mês (seg–sex, sem feriados nacionais).'],head,
+    ['','','','','','','','','','',...months.map(m=>m.from+' a '+m.to)]];
+  const line=(r,nivel)=>{const bm=crBizByMonth(r.s,r.e);return [r.edt,nivel,r.name,r.status,fmtDate(r.s),fmtDate(r.e),crBizDays(r.s,r.e)??'',r.prog,r.late&&nivel==='Tarefa'?'Sim':'',r.obs||'',...months.map(m=>bm[m.key]||'')];};
+  crBuildRows(epics,epics,today,false).forEach(ep=>{
+    aoa.push(line(ep,'Épico'));
+    ep.body.forEach(b=>aoa.push(line(b,b.kind==='group'?'Subgrupo':'Tarefa')));
   });
-  const ws=XLSX.utils.json_to_sheet(rows), wb=XLSX.utils.book_new();
+  const ws=XLSX.utils.aoa_to_sheet(aoa), wb=XLSX.utils.book_new();
+  ws['!cols']=[{wch:7},{wch:9},{wch:48},{wch:13},{wch:11},{wch:11},{wch:9},{wch:11},{wch:9},{wch:36},...months.map(()=>({wch:8}))];
+  ws['!freeze']={xSplit:3,ySplit:4};
   XLSX.utils.book_append_sheet(wb,ws,'Cronograma');
   XLSX.writeFile(wb,'Cronograma-DCM-FaseII.xlsx');
 }
